@@ -10,6 +10,7 @@ Exemples :
     python anonymiser.py termes.txt dossier/*.txt --sensible-casse
     python anonymiser.py termes.txt document.txt --remplacer
     python anonymiser.py termes.txt document.txt --remplacer --sauvegarde
+    python anonymiser.py termes.txt document.txt --path-too
 
 Répertoires (parcours récursif de tous les sous-dossiers) :
     python anonymiser.py termes.txt mon_dossier --remplacer --sauvegarde
@@ -20,6 +21,14 @@ les fichiers qui ne sont pas du texte UTF-8.
 import argparse
 import re
 from pathlib import Path
+
+# Chemins Unix (>= 2 segments, pas précédés de ":" pour éviter les URL type
+# http://...), chemins Windows (C:\...) et chemins commençant par ~/
+REGEX_CHEMIN = re.compile(
+    r"(?:[A-Za-z]:\\(?:[\w.\-]+\\)*[\w.\-]+"
+    r"|(?<!:)(?:/[\w.\-]+){2,}"
+    r"|~(?:/[\w.\-]+)+)"
+)
 
 
 def charger_termes(chemin):
@@ -82,6 +91,8 @@ def main():
                    help="écrase le fichier original au lieu de créer une copie .anon")
     p.add_argument("--sauvegarde", action="store_true",
                    help="avec --remplacer : conserve l'original en .bak")
+    p.add_argument("--path-too", action="store_true",
+                   help="remplace aussi les chemins de fichiers détectés par /foo/bar")
     args = p.parse_args()
     if args.sauvegarde and not args.remplacer:
         p.error("--sauvegarde n'a de sens qu'avec --remplacer")
@@ -115,6 +126,9 @@ def main():
             print(f"{f} ignoré (fichier non texte ou non UTF-8)")
             continue
         resultat, nb = regex.subn(remplacer, texte)
+        if args.path_too:
+            resultat, nb_chemins = REGEX_CHEMIN.subn("/foo/bar", resultat)
+            nb += nb_chemins
         total += nb
         if args.remplacer:
             if args.sauvegarde:
