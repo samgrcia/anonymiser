@@ -22,13 +22,29 @@ import argparse
 import re
 from pathlib import Path
 
-# Unix paths (>= 2 segments, not preceded by ":" to avoid URLs such as
-# http://...), Windows paths (C:\...) and paths starting with ~/
+# URLs are matched first so that they are left unchanged (except file://),
+# then Windows paths (C:\...), Unix paths (>= 2 segments) and ~/ paths.
+# Brackets are allowed in URLs because terms are replaced first ([TERM_1]).
 PATH_REGEX = re.compile(
-    r"(?:[A-Za-z]:\\(?:[\w.\-]+\\)*[\w.\-]+"
-    r"|(?<!:)(?:/[\w.\-]+){2,}"
-    r"|~(?:/[\w.\-]+)+)"
+    r"(?P<url>\b(?!(?i:file):)[A-Za-z][A-Za-z0-9+]*://[\w.\-~%@:\[\]]+(?:/[\w.\-~%@+\[\]]*)*)"
+    r"|[A-Za-z]:\\(?:[\w.\-]+\\)*[\w.\-]+"
+    r"|(?:/[\w.\-]+){2,}"
+    r"|~(?:/[\w.\-]+)+"
 )
+
+
+def replace_paths(text):
+    """Replace file paths with /foo/bar and return (text, replacement count)."""
+    count = 0
+
+    def substitute(m):
+        nonlocal count
+        if m.group("url"):
+            return m.group(0)
+        count += 1
+        return "/foo/bar"
+
+    return PATH_REGEX.sub(substitute, text), count
 
 
 def load_terms(path):
@@ -127,7 +143,7 @@ def main():
             continue
         result, count = regex.subn(substitute, text)
         if args.path_too:
-            result, path_count = PATH_REGEX.subn("/foo/bar", result)
+            result, path_count = replace_paths(result)
             count += path_count
         total += count
         if args.replace:

@@ -150,7 +150,7 @@ anonymiser terms.txt document.txt --path-too
 | `--extensions`     | Only processes the given extensions (e.g. `.txt,.md`)                      |
 | `--case-sensitive` | Matches case (by default, `dupont` and `DUPONT` are also replaced)         |
 | `--whole-words`    | Only replaces whole words (by default, substrings are replaced too)        |
-| `--path-too`       | Also replaces detected file paths with `/foo/bar`                          |
+| `--path-too`       | Also replaces detected file paths with `/foo/bar` (URLs are left unchanged) |
 
 ## Behaviour
 
