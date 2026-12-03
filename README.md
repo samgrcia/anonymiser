@@ -1,15 +1,15 @@
 # anonymiser
 
-Script Python simple pour anonymiser des fichiers texte à partir d'une liste de termes à remplacer.
+A simple Python script that anonymises text files using a list of terms to replace.
 
-- Aucune dépendance externe (bibliothèque standard uniquement)
-- Traite un fichier, plusieurs fichiers ou des répertoires entiers (récursif)
-- Remplacement dans une copie ou directement dans les fichiers originaux
-- Remplace aussi les termes situés à l'intérieur d'un mot (désactivable)
+- No external dependencies (standard library only)
+- Processes a single file, several files or entire directories (recursively)
+- Writes the result to a copy or directly to the original files
+- Also replaces terms found inside a word (can be disabled)
 
-## Prérequis
+## Requirements
 
-Python 3.8 ou supérieur.
+Python 3.8 or later.
 
 ```bash
 python3 --version
@@ -19,40 +19,40 @@ python3 --version
 
 ### Linux / macOS
 
-Placez `anonymiser.py` dans un dossier de votre choix, puis installez-le comme commande `anonymiser` :
+Put `anonymiser.py` in a folder of your choice, then install it as the `anonymiser` command:
 
 ```bash
-# Rendre le script exécutable
+# Make the script executable
 chmod +x anonymiser.py
 
-# L'installer dans ~/.local/bin (créé s'il n'existe pas)
+# Install it in ~/.local/bin (created if it does not exist)
 mkdir -p ~/.local/bin
 cp anonymiser.py ~/.local/bin/anonymiser
 ```
 
-Vérifiez que `~/.local/bin` est dans votre `PATH` :
+Check that `~/.local/bin` is in your `PATH`:
 
 ```bash
 echo "$PATH" | tr ':' '\n' | grep ".local/bin"
 ```
 
-Si la commande ne renvoie rien, ajoutez-le :
+If the command returns nothing, add it:
 
 ```bash
 # bash
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc
 
-# zsh (macOS par défaut)
+# zsh (macOS default)
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
 ```
 
-Test :
+Test:
 
 ```bash
 anonymiser --help
 ```
 
-### Installation système (pour tous les utilisateurs)
+### System-wide installation (for all users)
 
 ```bash
 sudo install -m 755 anonymiser.py /usr/local/bin/anonymiser
@@ -61,11 +61,11 @@ sudo install -m 755 anonymiser.py /usr/local/bin/anonymiser
 ### Windows (PowerShell)
 
 ```powershell
-# Créer un dossier pour vos outils et y copier le script
+# Create a folder for your tools and copy the script into it
 New-Item -ItemType Directory -Force "$HOME\bin" | Out-Null
 Copy-Item .\anonymiser.py "$HOME\bin\anonymiser.py"
 
-# Ajouter ce dossier au PATH de l'utilisateur (nécessite de rouvrir le terminal)
+# Add this folder to the user's PATH (requires reopening the terminal)
 [Environment]::SetEnvironmentVariable(
   "Path",
   [Environment]::GetEnvironmentVariable("Path", "User") + ";$HOME\bin",
@@ -73,92 +73,96 @@ Copy-Item .\anonymiser.py "$HOME\bin\anonymiser.py"
 )
 ```
 
-Utilisation après réouverture du terminal :
+Usage after reopening the terminal:
 
 ```powershell
 py "$HOME\bin\anonymiser.py" --help
 ```
 
-### Sans installation
+### Without installation
 
-Le script peut aussi être lancé directement depuis son dossier :
+The script can also be run directly from its folder:
 
 ```bash
 python3 anonymiser.py --help
 ```
 
-### Désinstallation
+### Uninstallation
 
 ```bash
-rm ~/.local/bin/anonymiser          # Linux / macOS (installation utilisateur)
-sudo rm /usr/local/bin/anonymiser   # installation système
+rm ~/.local/bin/anonymiser          # Linux / macOS (user installation)
+sudo rm /usr/local/bin/anonymiser   # system-wide installation
 ```
 
-## Utilisation
+## Usage
 
 ```
-anonymiser [options] termes chemins [chemins ...]
+anonymiser [options] terms paths [paths ...]
 ```
 
-- `termes` : fichier contenant la liste des termes à remplacer
-- `chemins` : fichiers et/ou répertoires à anonymiser
+- `terms`: file containing the list of terms to replace
+- `paths`: files and/or directories to anonymise
 
-### Format du fichier de termes
+### Terms file format
 
-Un terme par ligne. Les lignes vides et celles commençant par `#` sont ignorées.
+One term per line. Blank lines and lines starting with `#` are ignored.
 
 ```
-# termes.txt
+# terms.txt
 Jean Dupont
-Marie Martin;[CLIENTE]
-Marseille;[VILLE]
+Marie Martin;[CLIENT]
+Marseille;[CITY]
 ```
 
-| Ligne                  | Résultat                                  |
-|------------------------|-------------------------------------------|
-| `Jean Dupont`          | remplacé par un jeton automatique `[TERME_1]`, `[TERME_2]`… |
-| `Marie Martin;[CLIENTE]` | remplacé par le texte indiqué après le `;` |
+| Line                    | Result                                                        |
+|-------------------------|---------------------------------------------------------------|
+| `Jean Dupont`           | replaced with an automatic token: `[TERM_1]`, `[TERM_2]`…     |
+| `Marie Martin;[CLIENT]` | replaced with the text given after the `;`                    |
 
-### Exemples
+### Examples
 
 ```bash
-# Un fichier : crée document.anon.txt, l'original reste intact
-anonymiser termes.txt document.txt
+# A single file: creates document.anon.txt, the original is left untouched
+anonymiser terms.txt document.txt
 
-# Un répertoire entier, récursivement : crée un .anon à côté de chaque fichier
-anonymiser termes.txt mon_dossier
+# An entire directory, recursively: creates an .anon copy next to each file
+anonymiser terms.txt my_folder
 
-# Écraser les originaux en gardant une sauvegarde .bak
-anonymiser termes.txt mon_dossier --remplacer --sauvegarde
+# Overwrite the originals, keeping a .bak backup
+anonymiser terms.txt my_folder --replace --backup
 
-# Limiter à certaines extensions
-anonymiser termes.txt mon_dossier --extensions .txt,.md,.csv
+# Only process certain extensions
+anonymiser terms.txt my_folder --extensions .txt,.md,.csv
 
-# Respecter la casse et ne remplacer que les mots entiers
-anonymiser termes.txt document.txt --sensible-casse --mots-entiers
+# Match case and only replace whole words
+anonymiser terms.txt document.txt --case-sensitive --whole-words
+
+# Also replace file paths
+anonymiser terms.txt document.txt --path-too
 ```
 
 ### Options
 
-| Option              | Description                                                                 |
-|---------------------|-----------------------------------------------------------------------------|
-| `--remplacer`       | Écrase le fichier original au lieu de créer une copie `.anon`               |
-| `--sauvegarde`      | Avec `--remplacer` : conserve l'original sous `nom.ext.bak`                 |
-| `--extensions`      | Limite le traitement aux extensions indiquées (ex. `.txt,.md`)              |
-| `--sensible-casse`  | Respecte la casse (par défaut, `dupont` et `DUPONT` sont aussi remplacés)   |
-| `--mots-entiers`    | Ne remplace que les mots entiers (par défaut, les sous-chaînes aussi)       |
+| Option             | Description                                                                |
+|--------------------|----------------------------------------------------------------------------|
+| `--replace`        | Overwrites the original file instead of creating an `.anon` copy           |
+| `--backup`         | With `--replace`: keeps the original as `name.ext.bak`                     |
+| `--extensions`     | Only processes the given extensions (e.g. `.txt,.md`)                      |
+| `--case-sensitive` | Matches case (by default, `dupont` and `DUPONT` are also replaced)         |
+| `--whole-words`    | Only replaces whole words (by default, substrings are replaced too)        |
+| `--path-too`       | Also replaces detected file paths with `/foo/bar`                          |
 
-## Comportement
+## Behaviour
 
-- Les termes les plus longs sont traités en premier : « Jean Dupont » est remplacé avant « Dupont ».
-- Par défaut, un terme est remplacé même s'il est contenu dans un mot (`Dupont` → `[TERME_1]` dans « Dupontel »). Utilisez `--mots-entiers` pour l'éviter.
-- Sont ignorés : le fichier de termes, les fichiers `.bak`, les fichiers `.anon.*` d'une exécution précédente et les fichiers qui ne sont pas du texte UTF-8.
-- Les fichiers doivent être encodés en UTF-8.
+- The longest terms are processed first: "Jean Dupont" is replaced before "Dupont".
+- By default, a term is replaced even when it is part of a word (`Dupont` → `[TERM_1]` in "Dupontel"). Use `--whole-words` to avoid this.
+- The following are skipped: the terms file, `.bak` files, `.anon.*` files from a previous run and files that are not UTF-8 text.
+- Files must be UTF-8 encoded.
 
-## Précautions
+## Precautions
 
-- `--remplacer` sans `--sauvegarde` est **irréversible**. Testez d'abord sur une copie.
-- Les termes courts (ex. « Art », « Lea ») provoquent des faux positifs en mode sous-chaîne (« article », « plea »). Préférez des termes plus longs ou `--mots-entiers`.
-- Seuls les termes listés sont remplacés : variantes, fautes de frappe, emails, numéros de téléphone ou IBAN ne sont pas détectés automatiquement.
-- Ne laissez pas les fichiers `.bak` dans un dossier que vous comptez partager : ils contiennent les données d'origine.
-- Un fichier de termes copié ailleurs dans l'arborescence sera lui aussi anonymisé. Seul celui passé en argument est exclu.
+- `--replace` without `--backup` is **irreversible**. Test on a copy first.
+- Short terms (e.g. "Art", "Lea") cause false positives in substring mode ("article", "plea"). Use longer terms or `--whole-words` instead.
+- Only the listed terms are replaced: variants, typos, emails, phone numbers and IBANs are not detected automatically.
+- Do not leave `.bak` files in a folder you plan to share: they contain the original data.
+- A copy of the terms file elsewhere in the directory tree will be anonymised too. Only the one passed as an argument is excluded.
